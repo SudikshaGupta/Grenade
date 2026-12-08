@@ -10,7 +10,21 @@ import { validDifficulty, validExternalUrl, validInviteCode, validMeetingUrl, va
 
 const app = express();
 const httpServer = createServer(app);
-const webOrigin = process.env.WEB_ORIGIN ?? 'http://localhost:5173';
+const production = process.env.NODE_ENV === 'production';
+const webOrigin = process.env.WEB_ORIGIN ?? (production ? '' : 'http://localhost:5173');
+if (production) {
+  const required = ['DATABASE_URL', 'SUPABASE_URL', 'SUPABASE_ANON_KEY', 'WEB_ORIGIN'];
+  const missing = required.filter(key => !process.env[key]?.trim());
+  if (missing.length) throw new Error(`Missing required production environment variables: ${missing.join(', ')}`);
+  for (const key of ['SUPABASE_URL', 'WEB_ORIGIN']) {
+    const value = process.env[key]!;
+    let url: URL;
+    try { url = new URL(value); } catch { throw new Error(`${key} must be a valid public HTTPS URL.`); }
+    if (url.protocol !== 'https:' || /^(localhost|127(?:\.\d{1,3}){3}|\[?::1\]?)$/i.test(url.hostname) || url.hostname.endsWith('.local')) {
+      throw new Error(`${key} must use a public HTTPS host in production.`);
+    }
+  }
+}
 const io = new SocketServer(httpServer, { cors: { origin: webOrigin } });
 if(process.env.NODE_ENV==='production')app.set('trust proxy',1);
 app.disable('x-powered-by');
