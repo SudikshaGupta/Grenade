@@ -11,21 +11,24 @@ import { validDifficulty, validExternalUrl, validInviteCode, validMeetingUrl, va
 const app = express();
 const httpServer = createServer(app);
 const production = process.env.NODE_ENV === 'production';
-const webOrigin = process.env.WEB_ORIGIN ?? (production ? '' : 'http://localhost:5173');
+const webOrigins = (process.env.WEB_ORIGIN ?? (production ? '' : 'http://localhost:5173'))
+  .split(',').map(origin => origin.trim()).filter(Boolean);
 if (production) {
   const required = ['DATABASE_URL', 'SUPABASE_URL', 'SUPABASE_ANON_KEY', 'WEB_ORIGIN'];
   const missing = required.filter(key => !process.env[key]?.trim());
   if (missing.length) throw new Error(`Missing required production environment variables: ${missing.join(', ')}`);
-  for (const key of ['SUPABASE_URL', 'WEB_ORIGIN']) {
-    const value = process.env[key]!;
+  for (const value of [process.env.SUPABASE_URL!, ...webOrigins]) {
     let url: URL;
-    try { url = new URL(value); } catch { throw new Error(`${key} must be a valid public HTTPS URL.`); }
+    try { url = new URL(value); } catch { throw new Error('SUPABASE_URL and each WEB_ORIGIN entry must be a valid public HTTPS URL.'); }
     if (url.protocol !== 'https:' || /^(localhost|127(?:\.\d{1,3}){3}|\[?::1\]?)$/i.test(url.hostname) || url.hostname.endsWith('.local')) {
-      throw new Error(`${key} must use a public HTTPS host in production.`);
+      throw new Error('SUPABASE_URL and each WEB_ORIGIN entry must use a public HTTPS host in production.');
     }
   }
 }
-const io = new SocketServer(httpServer, { cors: { origin: webOrigin } });
+const allowWebOrigin = (origin: string | undefined, callback: (error: Error | null, allowed?: boolean) => void) => {
+  callback(null, !origin || webOrigins.includes(origin));
+};
+const io = new SocketServer(httpServer, { cors: { origin: allowWebOrigin } });
 if(process.env.NODE_ENV==='production')app.set('trust proxy',1);
 app.disable('x-powered-by');
 app.use((_req,res,next)=>{
@@ -37,7 +40,7 @@ app.use((_req,res,next)=>{
   if(process.env.NODE_ENV==='production')res.setHeader('Strict-Transport-Security','max-age=31536000; includeSubDomains');
   next();
 });
-app.use(cors({ origin(origin,callback){ if(!origin||origin===webOrigin)callback(null,true);else callback(null,false); } }));
+app.use(cors({ origin: allowWebOrigin }));
 app.use(express.json({ limit: '512kb' }));
 app.use((req,res,next)=>{
   if(['POST','PUT','PATCH'].includes(req.method)&&req.body!==undefined&&(typeof req.body!=='object'||req.body===null||Array.isArray(req.body)))return fail(res,400,'Request body must be a JSON object.');

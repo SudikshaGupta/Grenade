@@ -43,7 +43,7 @@ Required hosting variables:
 | `DATABASE_URL` | Render only | Private Supabase PostgreSQL connection string |
 | `SUPABASE_URL` | Render | Supabase project URL used to verify sign-in tokens |
 | `SUPABASE_ANON_KEY` | Render | Supabase public key sent to Auth for token verification |
-| `WEB_ORIGIN` | Render | Exact deployed Vercel origin allowed by CORS, including `https://` |
+| `WEB_ORIGIN` | Render | Comma-separated exact frontend origins allowed by API and Socket.IO CORS, including `https://` (for example, the public production alias and its deployment URL) |
 | `VITE_SUPABASE_URL` | Vercel | Supabase project URL used by browser Google OAuth |
 | `VITE_SUPABASE_ANON_KEY` | Vercel | Public Supabase browser key |
 | `VITE_API_BASE_URL` | Vercel | Render API origin, with no trailing slash |
