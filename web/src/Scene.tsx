@@ -86,7 +86,7 @@ function BlastDebris({ progress, geometry }: { progress: number; geometry: THREE
 }
 
 export default function Scene({ progress = 0 }: { progress?: number }) {
-  return <Canvas camera={{position:[0,0,5.6],fov:38}} dpr={[1,1.5]} gl={{alpha:true,antialias:true}}>
+  return <Canvas camera={{position:[0,0,5],fov:38}} dpr={[1,1.5]} gl={{alpha:true,antialias:true}}>
     <hemisphereLight color="#f6d3ad" groundColor="#18120f" intensity={1.35}/><ambientLight intensity={.75}/><pointLight position={[3,3,3]} intensity={45} color="#ff9a57"/><pointLight position={[-3,-2,-2]} intensity={24} color="#d63b20"/>
     <Explosion progress={progress}/>
   </Canvas>;
