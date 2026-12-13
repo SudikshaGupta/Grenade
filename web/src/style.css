@@ -218,3 +218,7 @@
 @keyframes profile-choice-float{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-4px) rotate(1deg)}}
 @media(max-width:700px){.contribution-year{gap:9px}.contribution-grid.month-grid{grid-template-rows:repeat(7,7px);grid-auto-columns:7px;gap:2px}}
 @media(prefers-reduced-motion:reduce){.profile-avatar-choice .profile-avatar{animation:none!important}}
+
+
+/* Keep the scaled landing hero comfortably framed at desktop sizes. */
+@media(min-width:801px){.hero-copy{width:56%;max-width:760px}.hero h1{font-size:clamp(48px,5.4vw,80px);line-height:.98;margin:24px 0 18px}.hero-copy>p{max-width:440px;font-size:13px}.landing .hero-object{top:56vh!important;right:-3vw!important;width:min(56vw,700px)!important;height:min(62vw,700px)!important}}
